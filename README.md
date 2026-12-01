@@ -1,5 +1,7 @@
 # SKYLINE — 3D Real Estate Dashboard
 
+[About the founder](PROFILE.md) · [GitHub profile](https://github.com/JimmyWarner9)
+
 An interactive 3D real-estate portfolio dashboard with animated city, built with Three.js and Vite. Click a tower to inspect an asset, fly the camera to it, and switch between day and night.
 
 ## Features
