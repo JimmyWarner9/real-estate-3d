@@ -43,6 +43,7 @@ The prototype uses deterministic rules. AI-assisted analysis, live monitoring, a
 | **360 Digital Room** | An immersive room experience. | [Explore](https://jimmywarner9.github.io/Bilik-Digital-360/) |
 | **Pakdin Dalca** | A restaurant website. | [Repository](https://github.com/JimmyWarner9/pakdindalca) |
 | **Carmila Cafe** | A cafe website. | [Repository](https://github.com/JimmyWarner9/CarmilaCafe) |
+| **3D Real Estate Dashboard** | An interactive 3D property portfolio dashboard. | [Repository](https://github.com/JimmyWarner9/real-estate-3d) |
 
 
 ## My contributions in 3D
