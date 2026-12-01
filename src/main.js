@@ -1,0 +1,76 @@
+import './style.css';
+import { CityScene } from './scene.js';
+import { LISTINGS } from './data.js';
+import { buildKpis, drawTrend, buildList, showDetail, toast } from './ui.js';
+
+const scene = new CityScene(document.getElementById('scene'), (listing) => {
+  showDetail(listing);
+});
+
+/* ---------- panels ---------- */
+buildKpis();
+buildList((id) => scene.select(id));
+setTimeout(drawTrend, 250);
+
+/* ---------- time of day ---------- */
+const timeToggle = document.getElementById('timeToggle');
+timeToggle.addEventListener('click', (e) => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  timeToggle.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+  btn.classList.add('active');
+  const night = Number(btn.dataset.time);
+  scene.setNight(night);
+  toast(night ? 'Night mode — window lights on' : 'Daylight mode');
+});
+
+/* ---------- toolbar ---------- */
+const rotateBtn = document.getElementById('rotateBtn');
+let autoRotate = true;
+rotateBtn.addEventListener('click', () => {
+  autoRotate = !autoRotate;
+  rotateBtn.setAttribute('aria-pressed', String(autoRotate));
+  scene.setAutoRotate(autoRotate);
+  toast(autoRotate ? 'Auto-orbit enabled' : 'Auto-orbit paused');
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  scene.resetView();
+  showDetail(null);
+  toast('View reset');
+});
+
+/* ---------- detail actions ---------- */
+document.getElementById('tourBtn').addEventListener('click', () => {
+  const active = document.querySelector('.listing.active');
+  if (active) scene.select(active.dataset.id);
+});
+
+document.getElementById('tourSchedule').addEventListener('click', () => {
+  const name = document.getElementById('dName').textContent;
+  toast(`Tour request queued for ${name}`);
+});
+
+/* ---------- keyboard shortcuts ---------- */
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'n' || e.key === 'N') {
+    const next = document.querySelector('.chip[data-time="1"]');
+    const isNight = next.classList.contains('active');
+    document.querySelector(`.chip[data-time="${isNight ? 0 : 1}"]`).click();
+  }
+  if (e.key === 'r' || e.key === 'R') document.getElementById('resetBtn').click();
+});
+
+/* ---------- select first asset after intro ---------- */
+setTimeout(() => {
+  scene.select(LISTINGS[0].id);
+  showDetail(LISTINGS[0]);
+  document.getElementById('loader').classList.add('hide');
+}, 1900);
+
+/* redraw sparkline on resize */
+let rt;
+window.addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(drawTrend, 200);
+});
