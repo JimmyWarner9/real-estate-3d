@@ -44,6 +44,7 @@ The prototype uses deterministic rules. AI-assisted analysis, live monitoring, a
 | **Pakdin Dalca** | A restaurant website. | [Repository](https://github.com/JimmyWarner9/pakdindalca) |
 | **Carmila Cafe** | A cafe website. | [Repository](https://github.com/JimmyWarner9/CarmilaCafe) |
 | **3D Real Estate Dashboard** | An interactive 3D property portfolio dashboard. | [Repository](https://github.com/JimmyWarner9/real-estate-3d) |
+| **Intan Glass Hall** | Website for Intan Glass Hall. | [Visit website](https://intanglasshall.my/) |
 
 
 ## My contributions in 3D
