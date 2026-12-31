@@ -139,6 +139,14 @@ function drawTrend() {
 
 /* ---------- listings ---------- */
 function buildList(onPick) {
+  const picker = document.createElement('select');
+  picker.id = 'propertyPicker';
+  picker.setAttribute('aria-label', 'Choose a property');
+  picker.add(new Option('Choose a property', ''));
+  picker.options[0].disabled = true;
+  for (const listing of LISTINGS) picker.add(new Option(listing.name, listing.id));
+  picker.addEventListener('change', () => onPick(picker.value));
+  $('#detailPanel').prepend(picker);
   const wrap = $('#listingList');
   wrap.innerHTML = '';
   $('#listCount').textContent = LISTINGS.length;
@@ -147,6 +155,7 @@ function buildList(onPick) {
     const btn = document.createElement('button');
     btn.className = 'listing';
     btn.dataset.id = l.id;
+    btn.setAttribute('aria-pressed', 'false');
     btn.innerHTML = `
       <i class="swatch" style="background:${l.accent};color:${l.accent}"></i>
       <div class="l-body">
@@ -160,8 +169,11 @@ function buildList(onPick) {
 }
 
 function highlight(id) {
+  const picker = $('#propertyPicker');
+  if (picker) picker.value = id ?? '';
   document.querySelectorAll('.listing').forEach((el) => {
     el.classList.toggle('active', el.dataset.id === id);
+    el.setAttribute('aria-pressed', String(el.dataset.id === id));
   });
 }
 
