@@ -72,9 +72,17 @@ document.getElementById('tourBtn').addEventListener('click', () => {
   if (active) scene.select(active.dataset.id);
 });
 
-document.getElementById('tourSchedule').addEventListener('click', () => {
+document.getElementById('tourSchedule').addEventListener('click', async () => {
   const name = document.getElementById('dName').textContent;
-  toast(`Tour request queued for ${name}`);
+  const address = document.getElementById('dAddr').textContent;
+  const draft = 'I would like to tour ' + name + ' at ' + address +
+    '. Could you share the available dates and times?';
+  try {
+    await navigator.clipboard.writeText(draft);
+    toast('Draft copied. Paste it into a message to request a tour.');
+  } catch {
+    window.prompt('Copy this draft to send a tour request:', draft);
+  }
 });
 
 /* ---------- keyboard shortcuts ---------- */
