@@ -26,11 +26,17 @@ setTimeout(drawTrend, 250);
 
 /* ---------- time of day ---------- */
 const timeToggle = document.getElementById('timeToggle');
+function markTime(active) {
+  timeToggle.querySelectorAll('.chip').forEach(chip => {
+    chip.classList.toggle('active', chip === active);
+    chip.setAttribute('aria-pressed', String(chip === active));
+  });
+}
+markTime(timeToggle.querySelector('.active'));
 timeToggle.addEventListener('click', (e) => {
   const btn = e.target.closest('.chip');
   if (!btn) return;
-  timeToggle.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
-  btn.classList.add('active');
+  markTime(btn);
   const night = Number(btn.dataset.time);
   scene.setNight(night);
   toast(night ? 'Night mode — window lights on' : 'Daylight mode');
@@ -38,11 +44,19 @@ timeToggle.addEventListener('click', (e) => {
 
 /* ---------- toolbar ---------- */
 const rotateBtn = document.getElementById('rotateBtn');
-let autoRotate = true;
-rotateBtn.addEventListener('click', () => {
-  autoRotate = !autoRotate;
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let autoRotate;
+function setOrbit(enabled) {
+  autoRotate = Boolean(scene && enabled);
   rotateBtn.setAttribute('aria-pressed', String(autoRotate));
-  scene.setAutoRotate(autoRotate);
+  scene?.setAutoRotate(autoRotate);
+}
+setOrbit(!motion.matches);
+motion.addEventListener('change', event => {
+  if (event.matches) setOrbit(false);
+});
+rotateBtn.addEventListener('click', () => {
+  setOrbit(!autoRotate);
   toast(autoRotate ? 'Auto-orbit enabled' : 'Auto-orbit paused');
 });
 
@@ -65,7 +79,9 @@ document.getElementById('tourSchedule').addEventListener('click', () => {
 
 /* ---------- keyboard shortcuts ---------- */
 window.addEventListener('keydown', (e) => {
-  if (!scene) return;
+  if (!scene || e.defaultPrevented || e.repeat || e.isComposing ||
+      e.ctrlKey || e.altKey || e.metaKey || e.target?.isContentEditable ||
+      e.target?.closest?.('input, textarea, select')) return;
   if (e.key === 'n' || e.key === 'N') {
     const next = document.querySelector('.chip[data-time="1"]');
     const isNight = next.classList.contains('active');
