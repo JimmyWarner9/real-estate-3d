@@ -24,7 +24,7 @@ function buildKpis() {
     <div class="kpi">
       <div class="k-label">Portfolio value</div>
       <div class="k-value" id="kpiTotal">$0</div>
-      <div class="k-sub">▲ 8.3% YoY</div>
+      <div class="k-sub">Sum of listings</div>
     </div>
     <div class="kpi">
       <div class="k-label">Avg occupancy</div>
@@ -48,8 +48,11 @@ function buildKpis() {
   animateNumber($('#kpiYield'), k.yld, (v) => `${v.toFixed(1)}%`);
   animateNumber($('#kpiSqft'), sqft / 1000, (v) => `${v.toFixed(1)}K`);
 
-  const growth = ((PORTFOLIO_TREND[PORTFOLIO_TREND.length - 1] / PORTFOLIO_TREND[0] - 1) * 100).toFixed(1);
-  $('#trendDelta').textContent = `+${growth}%`;
+  const first = PORTFOLIO_TREND[0];
+  const last = PORTFOLIO_TREND[PORTFOLIO_TREND.length - 1];
+  const change = first > 0 ? (last / first - 1) * 100 : NaN;
+  $('#trendDelta').textContent = Number.isFinite(change)
+    ? (change > 0 ? '+' : '') + change.toFixed(1) + '%' : '—';
 }
 
 /* ---------- trend sparkline ---------- */
@@ -64,7 +67,10 @@ function drawTrend() {
   c.height = h * dpr;
   c.style.height = h + 'px';
 
+  c.setAttribute('aria-label', 'Sample portfolio values in millions of dollars, oldest first: ' +
+    PORTFOLIO_TREND.join(', '));
   const ctx = c.getContext('2d');
+  if (!ctx) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
