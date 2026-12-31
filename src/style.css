@@ -584,7 +584,20 @@ kbd {
   .panel { width: 270px; }
   .panel-right { width: 290px; }
 }
+#propertyPicker { display: none; }
 @media (max-width: 860px) {
+  #propertyPicker {
+    display: block;
+    flex: none;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    background: #101c2b;
+    color: var(--text);
+    border: 1px solid var(--stroke);
+    border-radius: 10px;
+    font-size: 16px;
+  }
   .panel-left { display: none; }
   .panel-right {
     left: 12px; right: 12px; width: auto;
