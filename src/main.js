@@ -3,13 +3,25 @@ import { CityScene } from './scene.js';
 import { LISTINGS } from './data.js';
 import { buildKpis, drawTrend, buildList, showDetail, toast } from './ui.js';
 
-const scene = new CityScene(document.getElementById('scene'), (listing) => {
-  showDetail(listing);
-});
+let scene;
+try {
+  scene = new CityScene(document.getElementById('scene'), showDetail);
+} catch (error) {
+  console.warn('3D view unavailable', error);
+  document.getElementById('scene').replaceChildren();
+  document.querySelectorAll('#timeToggle button, #rotateBtn, #resetBtn, #tourBtn')
+    .forEach(button => { button.disabled = true; });
+  document.querySelector('.hints').textContent = '3D unavailable. Choose a property from the list.';
+}
+
+function selectListing(id) {
+  if (scene) scene.select(id);
+  else showDetail(LISTINGS.find(listing => listing.id === id));
+}
 
 /* ---------- panels ---------- */
 buildKpis();
-buildList((id) => scene.select(id));
+buildList(selectListing);
 setTimeout(drawTrend, 250);
 
 /* ---------- time of day ---------- */
@@ -53,6 +65,7 @@ document.getElementById('tourSchedule').addEventListener('click', () => {
 
 /* ---------- keyboard shortcuts ---------- */
 window.addEventListener('keydown', (e) => {
+  if (!scene) return;
   if (e.key === 'n' || e.key === 'N') {
     const next = document.querySelector('.chip[data-time="1"]');
     const isNight = next.classList.contains('active');
@@ -63,10 +76,11 @@ window.addEventListener('keydown', (e) => {
 
 /* ---------- select first asset after intro ---------- */
 setTimeout(() => {
-  scene.select(LISTINGS[0].id);
-  showDetail(LISTINGS[0]);
+  if (LISTINGS.length && !document.querySelector('.listing.active')) {
+    selectListing(LISTINGS[0].id);
+  }
   document.getElementById('loader').classList.add('hide');
-}, 1900);
+}, scene ? 1900 : 0);
 
 /* redraw sparkline on resize */
 let rt;
