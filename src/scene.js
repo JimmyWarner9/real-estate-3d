@@ -527,13 +527,33 @@ export class CityScene {
     this.tooltip = document.getElementById('tooltip');
     this.down = null;
 
-    this.el.addEventListener('pointermove', (e) => this.onMove(e));
+    const clearHover = () => {
+      this.hovered = null;
+      this.el.style.cursor = 'grab';
+      if (this.tooltip) this.tooltip.style.opacity = '0';
+    };
+    const cancelTap = () => {
+      this.down = null;
+      clearHover();
+    };
+    this.el.addEventListener('pointercancel', cancelTap);
+    this.el.addEventListener('pointerleave', cancelTap);
+    this.el.addEventListener('pointermove', (e) => {
+      if (this.down && (this.down.id !== e.pointerId ||
+          Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > 6)) {
+        this.down = null;
+      }
+      if (e.pointerType === 'touch' || e.buttons) return clearHover();
+      this.onMove(e);
+    });
     this.el.addEventListener('pointerdown', (e) => {
-      this.down = { x: e.clientX, y: e.clientY };
+      if (!e.isPrimary || e.button !== 0) return cancelTap();
+      clearHover();
+      this.down = { id: e.pointerId, x: e.clientX, y: e.clientY };
       this.lastInteract = performance.now();
     });
     this.el.addEventListener('pointerup', (e) => {
-      if (!this.down) return;
+      if (!this.down || this.down.id !== e.pointerId || e.button !== 0) return cancelTap();
       const moved = Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y);
       this.down = null;
       if (moved > 6) return;
