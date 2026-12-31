@@ -582,17 +582,29 @@ export class CityScene {
   onMove(e) {
     this.lastInteract = performance.now();
     const id = this.pickAt(e);
-    if (id !== this.hovered) {
+    const changed = id !== this.hovered;
+    if (changed) {
       this.hovered = id;
       this.el.style.cursor = id ? 'pointer' : 'grab';
     }
     if (id && this.tooltip) {
-      const b = this.buildings.get(id);
-      this.tooltip.innerHTML = `<strong>${b.listing.name}</strong><span>${fmtMoney(
-        b.listing.price
-      )} · ${b.listing.type}</span>`;
+      if (changed) {
+        const { listing } = this.buildings.get(id);
+        const title = document.createElement('strong');
+        title.textContent = listing.name;
+        const subtitle = document.createElement('span');
+        subtitle.textContent = fmtMoney(listing.price) + ' · ' + listing.type;
+        this.tooltip.replaceChildren(title, subtitle);
+      }
       this.tooltip.style.opacity = '1';
-      this.tooltip.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 16}px)`;
+      const place = (pointer, size, limit) => {
+        const ahead = pointer + 16;
+        const pos = ahead + size <= limit - 8 ? ahead : pointer - size - 16;
+        return Math.max(8, Math.min(pos, limit - size - 8));
+      };
+      const left = place(e.clientX, this.tooltip.offsetWidth, window.innerWidth);
+      const top = place(e.clientY, this.tooltip.offsetHeight, window.innerHeight);
+      this.tooltip.style.transform = 'translate(' + left + 'px, ' + top + 'px)';
     } else if (this.tooltip) {
       this.tooltip.style.opacity = '0';
     }

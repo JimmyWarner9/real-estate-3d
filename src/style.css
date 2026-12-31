@@ -515,6 +515,9 @@ kbd {
 }
 
 .tooltip {
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  overflow-wrap: anywhere;
   position: fixed;
   top: 0; left: 0;
   z-index: 40;
@@ -527,7 +530,7 @@ kbd {
   opacity: 0;
   transition: opacity 0.18s ease;
   backdrop-filter: blur(8px);
-  white-space: nowrap;
+  white-space: normal;
 }
 .tooltip strong { display: block; font-size: 12px; }
 .tooltip span { font-size: 11px; color: var(--accent-2); }
