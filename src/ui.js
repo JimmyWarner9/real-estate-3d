@@ -2,19 +2,22 @@ import { LISTINGS, PORTFOLIO_TREND, fmtMoney, kpis } from './data.js';
 
 const $ = (s) => document.querySelector(s);
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 /* ---------- KPI tiles with count-up ---------- */
 function animateNumber(el, to, fmt, dur = 1200, html = false) {
   const start = performance.now();
   const from = 0;
   const step = (now) => {
-    const p = Math.min(1, (now - start) / dur);
+    const p = reducedMotion.matches ? 1 : Math.min(1, (now - start) / dur);
     const e = 1 - Math.pow(1 - p, 3);
     const val = fmt(from + (to - from) * e);
     if (html) el.innerHTML = val;
     else el.textContent = val;
     if (p < 1) requestAnimationFrame(step);
   };
-  requestAnimationFrame(step);
+  if (reducedMotion.matches) step(start);
+  else requestAnimationFrame(step);
 }
 
 function buildKpis() {
@@ -129,6 +132,10 @@ function drawTrend() {
 
   // CSS reveal (compositor-driven, never stalls under heavy WebGL load)
   c.style.transition = 'none';
+  if (reducedMotion.matches) {
+    c.style.clipPath = 'none';
+    return;
+  }
   c.style.clipPath = 'inset(0 100% 0 0)';
   void c.offsetWidth;
   c.style.transition = 'clip-path 1.1s cubic-bezier(0.16, 1, 0.3, 1)';
