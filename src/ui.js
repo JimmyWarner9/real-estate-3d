@@ -222,21 +222,21 @@ function showDetail(l) {
     .join('');
 
   $('#dOccVal').textContent = l.occupancy + '%';
-  requestAnimationFrame(() => {
-    $('#dOccBar').style.width = l.occupancy + '%';
-  });
+  $('#dOccBar').style.width = l.occupancy + '%';
 
   $('#dRentNow').textContent = '$' + l.rent[l.rent.length - 1] + '/sqft';
 
   const bars = $('#dBars');
-  bars.innerHTML = '';
+  bars.replaceChildren();
+  bars.setAttribute('role', 'img');
+  const rents = l.rent.map(value => '$' + value).join(', ');
+  bars.setAttribute('aria-label', `Monthly rent per square foot, oldest to newest: ${rents}`);
   const max = Math.max(...l.rent);
   l.rent.forEach((v, i) => {
     const b = document.createElement('i');
+    b.style.setProperty('--rent-height', Math.max(12, (v / max) * 100) + '%');
+    b.style.setProperty('--rent-delay', (60 + i * 50) + 'ms');
     bars.appendChild(b);
-    setTimeout(() => {
-      b.style.height = Math.max(12, (v / max) * 100) + '%';
-    }, 60 + i * 50);
   });
 }
 
