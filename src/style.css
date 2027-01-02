@@ -460,9 +460,13 @@ html, body {
   flex: 1;
   border-radius: 3px 3px 1px 1px;
   background: linear-gradient(180deg, var(--accent), rgba(76, 201, 240, 0.12));
-  height: 0%;
-  transition: height 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  height: var(--rent-height);
+  transition: height 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--rent-delay);
   box-shadow: 0 0 12px rgba(76, 201, 240, 0.25);
+}
+
+@starting-style {
+  .bars i { height: 0; }
 }
 
 .actions { display: flex; gap: 8px; margin-top: auto; }
@@ -608,4 +612,9 @@ kbd {
   }
   .panel-right .detail-empty { display: none; }
   .hints { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars i, .occ-fill { transition: none; }
+  .panel, .empty-mark, .accent-dot, .loader-ring { animation: none; }
 }
